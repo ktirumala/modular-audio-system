@@ -1,0 +1,24 @@
+* AMS1117-3.3 power tree - load step test
+.param esr=1
+
+Vin in 0 5
+Cin in 0 10u Rser=0.05
+
+* Behavioral LDO: regulates to 3.3V, loses regulation below 1.3V dropout
+Bldo ldo 0 V=min(3.3, V(in)-1.3)
+Rout ldo mid 0.1
+Lout mid pre 1u
+
+* Output cap (tantalum-like, ESR swept below)
+Rpath pre out 0.01
+Cout out 0 10u Rser={esr}
+
+* ESP32 decoupling cap
+Cdec out 0 100n Rser=0.02
+
+* Load: 50mA idle, steps to 300mA for 2ms (ESP32 radio burst)
+Iload out 0 PULSE(0.05 0.3 1m 1u 1u 2m 5m)
+
+.step param esr list 0.01 0.5 1 2
+.tran 10m
+.end
